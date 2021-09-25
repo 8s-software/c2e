@@ -1,0 +1,106 @@
+#!/bin/bash
+
+set -o pipefail
+echo "$*" | grep -e "--debug" && set -x
+
+function show_help(){
+echo "
+Usage:
+c2e <options>
+
+Options:
+	-r,--reset	- reset all attributes. Ignore all other options
+	-b,--bold	- bold or increased intensity
+	-f,--faint	- faint, decreased intensity, or dim
+	-i,--italic	- italic font
+	-u,--underline	- underline font
+	-l,--blink	- blink text
+	-F,--foreground <color>	- text color
+	-B,--background <color> - background color
+
+Supported color keywords:
+	black, red, green, yellow, blue, purple, cyan and white
+
+Exit codes:
+	0 - exit normally
+	1 - unknown option
+	2 - unknown color
+"
+}
+
+
+function color_code(
+	case "$1" in
+		black)	echo -n 0 ;;
+		red)	echo -n 1 ;;
+		green)	echo -n 2 ;;
+		yellow)	echo -n 3 ;;
+		blue)	echo -n 4 ;;
+		purple)	echo -n 5 ;;
+		cyan)	echo -n 6 ;;
+		white)	echo -n 7 ;;
+	esac
+)
+
+while (($#)) ; do
+	case "$1" in
+		# reset
+		-r|--reset)
+			result_escape='0'
+			break
+		;;
+		# bold
+		-b|--bold)
+			result_escape+="${result_escape:+;}1"
+			shift
+		;;
+		# faint
+		-f|--faint)
+			result_escape+="${result_escape:+;}2"
+			shift
+		;;
+		-i|--italic)
+			result_escape+="${result_escape:+;}3"
+			shift
+		;;
+		# underline
+		-u|--underline)
+			result_escape+="${result_escape:+;}4"
+			shift
+		;;
+		# blink
+		-l|--blink)
+			result_escape+="${result_escape:+;}5"
+			shift
+		;;
+		# foreground
+		-F|--foreground)
+			shift
+			[[ -n "$(color_code $1)" ]] || exit 2
+			result_escape+="${result_escape:+;}$(( 30 + $(color_code $1) ))"
+			shift
+		;;
+		# background
+		-B|--background)
+			shift
+			[[ -n "$(color_code $1)" ]] || exit 2
+			result_escape+="${result_escape:+;}$(( 40 + $(color_code $1) ))"
+			shift
+		;;
+		# error
+		-h|--help)
+			show_help
+			exit 0
+		;;
+		# debug
+		--debug)
+			shift
+		;;
+		*)
+			show_help
+			exit 1
+		;;
+	esac
+done
+
+echo -n "${result_escape:+\e[${result_escape}m}"
