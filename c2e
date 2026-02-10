@@ -5,27 +5,38 @@ echo "$*" | grep -e "--debug" && set -x
 
 function show_help()
 {
-	echo "\
-Usage:
+	local _chapter=$($0 -u -b)
+	local _param=$($0 -i -b)
+	local _reset=$($0 -r)
+	echo -e "\
+${_chapter}Usage:${_reset}
 	c2e <options>
 
-Description:
+${_chapter}Description:${_reset}
 	Generate escape sequences to customize text display properties.
 
-Options:
-	-r,--reset	- reset all attributes. Ignore all other options
-	-b,--bold	- bold or increased intensity
-	-f,--faint	- faint, decreased intensity, or dim
-	-i,--italic	- italic font
-	-u,--underline	- underline font
-	-l,--blink	- blink text
-	-F,--foreground <color>	- text color
-	-B,--background <color> - background color
+${_chapter}Options:${_reset}
+	${_param}-r,--reset
+		${_reset}reset all attributes. Ignore all other options
+	${_param}-b,--bold
+		${_reset}bold or increased intensity
+	${_param}-f,--faint
+		${_reset}faint, decreased intensity, or dim
+	${_param}-i,--italic
+		${_reset}italic font
+	${_param}-u,--underline
+		${_reset}underline font
+	${_param}-l,--blink
+		${_reset}blink text
+	${_param}-F,--foreground <color>
+		${_reset}text color
+	${_param}-B,--background <color>
+		${_reset}background color
 
-Supported color keywords:
+${_chapter}Supported color keywords:${_reset}
 	black, red, green, yellow, blue, purple, cyan and white
 
-Exit codes:
+${_chapter}Exit codes:${_reset}
 	0 - exit normally
 	1 - unknown option
 	2 - unknown color
