@@ -1,7 +1,6 @@
 #!/bin/bash
 
-set -o pipefail
-echo "$*" | grep -e "--debug" && set -x
+[[ -z "${debug_mode}" ]] ||  set -x
 
 function show_help()
 {
@@ -68,6 +67,18 @@ declare -Ar font=(
 
 )
 
+# обрабатываем параметры командной строки
+short_opts="rbfiulF:B:h"
+long_opts="reset,bold,faint,italic,underline,blink,foreground:,background:,help"
+opts=$(getopt -u -o ":${short_opts}" -l "${long_opts}" -- "$@" 2>/dev/null)
+if [[ $? -gt 0 ]] ; then
+	IFS=$'\n'
+	errmsg=($(LANG=en getopt -u -o "${short_opts}" -l "${long_opts}" -- "$@" 2>&1 1>&-))
+	unset IFS
+	die "${errmsg[@]#getopt: }"
+fi
+set -- ${opts}
+
 while (($#)) ; do
 	case "$1" in
 		# reset
@@ -118,10 +129,9 @@ while (($#)) ; do
 			show_help
 			exit 0
 		;;
-		# debug
-		--debug)
+		--)
 			shift
-		;;
+			;;
 		# error
 		*)
 			show_help
