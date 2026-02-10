@@ -3,10 +3,14 @@
 set -o pipefail
 echo "$*" | grep -e "--debug" && set -x
 
-function show_help(){
-echo "
+function show_help()
+{
+	echo "\
 Usage:
-c2e <options>
+	c2e <options>
+
+Description:
+	Generate escape sequences to customize text display properties.
 
 Options:
 	-r,--reset	- reset all attributes. Ignore all other options
@@ -28,18 +32,29 @@ Exit codes:
 "
 }
 
+declare -Ar color=(
+	[black]=0	# чёрный
+	[red]=1		# красный
+	[green]=2	# зелёный
+	[yellow]=3	# жёлтый
+	[blue]=4	# синий
+	[purple]=5	# пурпурный/фиолетовый
+	[cyan]=6	# бирюзовый
+	[white]=7	# белый
+)
 
-function color_code(
-	case "$1" in
-		black)	echo -n 0 ;;
-		red)	echo -n 1 ;;
-		green)	echo -n 2 ;;
-		yellow)	echo -n 3 ;;
-		blue)	echo -n 4 ;;
-		purple)	echo -n 5 ;;
-		cyan)	echo -n 6 ;;
-		white)	echo -n 7 ;;
-	esac
+declare -Ar ground=(
+	[fore]=30	# текст
+	[back]=40	# фон
+)
+
+declare -Ar font=(
+	[bold]=1	# интенсивный
+	[faint]=2	# тусклый
+	[italic]=3	# наклонный
+	[underline]=4	# подчёркнутый
+	[blink]=5	# мигающий
+
 )
 
 while (($#)) ; do
@@ -76,18 +91,18 @@ while (($#)) ; do
 		# foreground
 		-F|--foreground)
 			shift
-			[[ -n "$(color_code $1)" ]] || exit 2
-			result_escape+="${result_escape:+;}$(( 30 + $(color_code $1) ))"
+			[[ -n "${color[$1]}" ]] || exit 2
+			result_escape+="${result_escape:+;}$((${ground[fore]}+${color[$1]}))"
 			shift
 		;;
 		# background
 		-B|--background)
 			shift
-			[[ -n "$(color_code $1)" ]] || exit 2
-			result_escape+="${result_escape:+;}$(( 40 + $(color_code $1) ))"
+			[[ -n "${color[$1]}" ]] || exit 2
+			result_escape+="${result_escape:+;}$((${ground[back]}+${color[$1]}))"
 			shift
 		;;
-		# error
+		# help
 		-h|--help)
 			show_help
 			exit 0
@@ -96,6 +111,7 @@ while (($#)) ; do
 		--debug)
 			shift
 		;;
+		# error
 		*)
 			show_help
 			exit 1
