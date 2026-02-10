@@ -49,8 +49,7 @@ rm -rf %{buildroot}
 %defattr(-,root,root,-)
 %{_bindir}/*
 %{bash_completions_dir}/*
-%{_libexecdir}/*
 
 %changelog
-Tue Feb 10 2026 Богаченков Вячеслав <bvy@nita.ru> - 0.1.0-1
+* Tue Feb 10 2026 Богаченков Вячеслав <bvy@nita.ru> - 0.1.0-1
 - инициализация (#34079)
