@@ -1,0 +1,48 @@
+# c2e completion                                                -*- shell-script -*-
+
+
+#
+# фильтрация уже введёных параметров
+#
+function __filter_opts()
+{
+	while (($#)) ; do
+		[[ ${COMP_WORDS[@]} =~ (^| )$1( |$) ]] || echo $1
+		shift
+	done
+}
+
+#
+# автодополнение c2e
+#
+function __c2e()
+{
+	local cur="${COMP_WORDS[COMP_CWORD]}"
+	local prev="${COMP_WORDS[COMP_CWORD-1]}"
+	local -a opts
+	local -a colors=(black red green yellow blue purple cyan white)
+	local -a allopts=(
+			--reset --bold --faint --italic --underline
+			--blink --foreground --background
+			)
+
+	case "${prev}" in
+		-F|-B|--foreground|--background)
+			opts=(${colors[@]})
+			;;
+		-V|--version|-h|--help)
+			return 0
+			;;
+		c2e)
+			opts=(${allopts[@]} --version --help)
+			;;
+		*)
+			opts=($(__filter_opts ${allopts[@]}))
+			;;
+	esac
+
+	[[ ${#opts[@]} -eq 0 ]] || \
+		COMPREPLY=($(compgen -W "${opts[*]}" -- ${cur}))
+} && complete -F __c2e c2e
+
+# ex: filetype=sh

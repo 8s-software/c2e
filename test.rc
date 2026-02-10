@@ -1,0 +1,4 @@
+
+source /etc/profile
+export PATH=${PWD}/scripts:${PATH}
+source bash-completion/c2e

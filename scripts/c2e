@@ -31,6 +31,10 @@ ${_chapter}Options:${_reset}
 		${_reset}text color
 	${_param}-B,--background <color>
 		${_reset}background color
+	${_param}-V,--version
+		${_reset}show version
+	${_param}-h,--help
+		${_reset}show this help
 
 ${_chapter}Supported color keywords:${_reset}
 	black, red, green, yellow, blue, purple, cyan and white
@@ -129,6 +133,10 @@ while (($#)) ; do
 			show_help
 			exit 0
 		;;
+		-V|--version)
+			echo "@VERSION@"
+			exit 0
+			;;
 		--)
 			shift
 			;;
