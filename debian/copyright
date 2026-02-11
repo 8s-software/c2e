@@ -1,6 +1,6 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: ngs
-Source: http://gitserver.nita.ru/DevOps/scripts/ngs/
+Source: http://gitserver.nita.ru/DevOps/scripts/c2e
 
 Files: *
 Copyright 1990-2026, Vyacheslav Bogachenkov <bvy@nita.ru> for NITA LLC
