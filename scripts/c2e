@@ -1,0 +1,180 @@
+#!/bin/bash
+
+[[ -z "${debug_mode}" ]] || set -x
+
+function is_terminal_stdout()
+{
+	[[ -t 1 ]]
+}
+
+function is_terminal_stderr()
+{
+	[[ -t 2 ]]
+}
+
+
+function show_help()
+{
+	if is_terminal_stdout ; then
+		local _chapter=$($0 -u -b)
+		local _param=$($0 -i -b)
+		local _reset=$($0 -r)
+	fi
+	echo -e "\
+${_chapter}Usage:${_reset}
+	c2e <options>
+
+${_chapter}Description:${_reset}
+	Generate escape sequences to customize text display properties.
+
+${_chapter}Options:${_reset}
+	${_param}-r,--reset
+		${_reset}reset all attributes. Ignore all other options
+	${_param}-b,--bold
+		${_reset}bold or increased intensity
+	${_param}-f,--faint
+		${_reset}faint, decreased intensity, or dim
+	${_param}-i,--italic
+		${_reset}italic font
+	${_param}-u,--underline
+		${_reset}underline font
+	${_param}-l,--blink
+		${_reset}blink text
+	${_param}-F,--foreground <color>
+		${_reset}text color
+	${_param}-B,--background <color>
+		${_reset}background color
+	${_param}-V,--version
+		${_reset}show version
+	${_param}-h,--help
+		${_reset}show this help
+
+${_chapter}Supported color keywords:${_reset}
+	black, red, green, yellow, blue, purple, cyan and white
+
+${_chapter}Exit codes:${_reset}
+	0 - exit normally
+	1 - unknown option
+	2 - unknown color
+"
+}
+
+#
+# вывод ошибки в stderr
+#
+function die()
+{
+	if is_terminal_stderr ; then
+		local _red=$($0 -Fred)
+		local _reset=$($0 -r)
+	fi
+	while (($#)) ; do
+		echo -e "${_red}[error]${_reset}: $1" >&2
+		shift
+	done
+	exit 1
+}
+
+declare -Ar color=(
+	[black]=0	# чёрный
+	[red]=1		# красный
+	[green]=2	# зелёный
+	[yellow]=3	# жёлтый
+	[blue]=4	# синий
+	[purple]=5	# пурпурный/фиолетовый
+	[cyan]=6	# бирюзовый
+	[white]=7	# белый
+)
+
+declare -Ar ground=(
+	[fore]=30	# текст
+	[back]=40	# фон
+)
+
+declare -Ar font=(
+	[bold]=1	# интенсивный
+	[faint]=2	# тусклый
+	[italic]=3	# наклонный
+	[underline]=4	# подчёркнутый
+	[blink]=5	# мигающий
+
+)
+
+# обрабатываем параметры командной строки
+short_opts="rbfiulF:B:Vh"
+long_opts="reset,bold,faint,italic,underline,blink,foreground:,background:,version,help"
+opts=$(getopt -u -o ":${short_opts}" -l "${long_opts}" -- "$@" 2>/dev/null)
+if [[ $? -gt 0 ]] ; then
+	IFS=$'\n'
+	errmsg=($(LANG=en getopt -u -o "${short_opts}" -l "${long_opts}" -- "$@" 2>&1 1>&-))
+	unset IFS
+	die "${errmsg[@]#getopt: }"
+fi
+set -- ${opts}
+
+while (($#)) ; do
+	case "$1" in
+		# reset
+		-r|--reset)
+			result_escape='0'
+			break
+		;;
+		# bold
+		-b|--bold)
+			result_escape+="${result_escape:+;}1"
+			shift
+		;;
+		# faint
+		-f|--faint)
+			result_escape+="${result_escape:+;}2"
+			shift
+		;;
+		-i|--italic)
+			result_escape+="${result_escape:+;}3"
+			shift
+		;;
+		# underline
+		-u|--underline)
+			result_escape+="${result_escape:+;}4"
+			shift
+		;;
+		# blink
+		-l|--blink)
+			result_escape+="${result_escape:+;}5"
+			shift
+		;;
+		# foreground
+		-F|--foreground)
+			shift
+			[[ -n "${color[$1]}" ]] || exit 2
+			result_escape+="${result_escape:+;}$((${ground[fore]}+${color[$1]}))"
+			shift
+		;;
+		# background
+		-B|--background)
+			shift
+			[[ -n "${color[$1]}" ]] || exit 2
+			result_escape+="${result_escape:+;}$((${ground[back]}+${color[$1]}))"
+			shift
+		;;
+		# help
+		-h|--help)
+			show_help
+			exit 0
+		;;
+		-V|--version)
+			echo "@VERSION@"
+			exit 0
+			;;
+		--)
+			shift
+			;;
+		# error
+		*)
+			show_help
+			exit 1
+		;;
+	esac
+done
+
+echo -n "${result_escape:+\e[${result_escape}m}"
