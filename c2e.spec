@@ -11,7 +11,7 @@ Group:		Applications/Productivity
 
 License:	Redistributable, no modification permitted
 URL:		http://mediawiki.nita.ru/ngs
-Source0:	http://gitserver/DevOps/nita-tools/%{name}/snapshot/%{name}-%{version}.tar.bz2
+Source0:	http://gitserver/DevOps/scripts/%{name}/snapshot/%{name}-%{version}.tar.bz2
 
 BuildArch:	noarch
 
