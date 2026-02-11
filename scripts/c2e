@@ -2,11 +2,24 @@
 
 [[ -z "${debug_mode}" ]] || set -x
 
+function is_terminal_stdout()
+{
+	[[ -t 1 ]]
+}
+
+function is_terminal_stderr()
+{
+	[[ -t 2 ]]
+}
+
+
 function show_help()
 {
-	local _chapter=$($0 -u -b)
-	local _param=$($0 -i -b)
-	local _reset=$($0 -r)
+	if is_terminal_stdout ; then
+		local _chapter=$($0 -u -b)
+		local _param=$($0 -i -b)
+		local _reset=$($0 -r)
+	fi
 	echo -e "\
 ${_chapter}Usage:${_reset}
 	c2e <options>
@@ -51,8 +64,12 @@ ${_chapter}Exit codes:${_reset}
 #
 function die()
 {
+	if is_terminal_stderr ; then
+		local _red=$($0 -Fred)
+		local _reset=$($0 -r)
+	fi
 	while (($#)) ; do
-		echo -e "${c[red]}[error]${c[reset]}: $1" >&2
+		echo -e "${_red}[error]${_reset}: $1" >&2
 		shift
 	done
 	exit 1
