@@ -1,6 +1,6 @@
 #!/bin/bash
 
-[[ -z "${debug_mode}" ]] ||  set -x
+[[ -z "${debug_mode}" ]] || set -x
 
 function show_help()
 {
@@ -46,6 +46,18 @@ ${_chapter}Exit codes:${_reset}
 "
 }
 
+#
+# вывод ошибки в stderr
+#
+function die()
+{
+	while (($#)) ; do
+		echo -e "${c[red]}[error]${c[reset]}: $1" >&2
+		shift
+	done
+	exit 1
+}
+
 declare -Ar color=(
 	[black]=0	# чёрный
 	[red]=1		# красный
@@ -72,8 +84,8 @@ declare -Ar font=(
 )
 
 # обрабатываем параметры командной строки
-short_opts="rbfiulF:B:h"
-long_opts="reset,bold,faint,italic,underline,blink,foreground:,background:,help"
+short_opts="rbfiulF:B:Vh"
+long_opts="reset,bold,faint,italic,underline,blink,foreground:,background:,version,help"
 opts=$(getopt -u -o ":${short_opts}" -l "${long_opts}" -- "$@" 2>/dev/null)
 if [[ $? -gt 0 ]] ; then
 	IFS=$'\n'
