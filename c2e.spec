@@ -4,13 +4,13 @@
 %endif
 
 Name:		c2e
-Version:	0.1.0
+Version:	0.1.1
 Release:	1%{?dist}
 Summary:	Generate escape sequences to customize text display properties
 Group:		Applications/Productivity
 
 License:	Redistributable, no modification permitted
-URL:		http://mediawiki.nita.ru/ngs
+URL:		http://mediawiki.nita.ru/c2e
 Source0:	http://gitserver/DevOps/scripts/%{name}/snapshot/%{name}-%{version}.tar.bz2
 
 BuildArch:	noarch
@@ -51,5 +51,8 @@ rm -rf %{buildroot}
 %{bash_completions_dir}/*
 
 %changelog
+* Thu Feb 12 2026 Богаченков Вячеслав <bvy@nita.ru> - 0.1.1-1
+- поправлены ссылки (#34087)
+
 * Tue Feb 10 2026 Богаченков Вячеслав <bvy@nita.ru> - 0.1.0-1
 - инициализация (#34079)

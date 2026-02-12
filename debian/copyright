@@ -1,5 +1,5 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: ngs
+Upstream-Name: c2e
 Source: http://gitserver.nita.ru/DevOps/scripts/c2e
 
 Files: *
