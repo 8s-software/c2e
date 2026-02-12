@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 
-INSTALL_ROOT = $(CURDIR)/debian/ngs
+INSTALL_ROOT = $(CURDIR)/debian/c2e
 
 %:
 	dh $@ --parallel --with bash-completion --buildsystem=cmake
